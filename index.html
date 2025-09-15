@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دوست داری منو؟</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #f0f4f8; /* پس‌زمینه روشن و ملایم */
+  }
+
+  h1 {
+    color: #333;
+    font-size: 42px;
+    margin-bottom: 50px;
+    text-align: center;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 20px;
+  }
+
+  button {
+    padding: 16px 36px;
+    font-size: 20px;
+    font-weight: 600;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  }
+
+  .yes {
+    background-color: #4caf50; /* سبز ملایم */
+    color: white;
+  }
+  .yes:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .no {
+    background-color: #f44336; /* قرمز ملایم */
+    color: white;
+  }
+  .no:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .heart {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: #ff4757;
+    transform: rotate(-45deg);
+    animation: fly 1s forwards;
+  }
+  .heart::before, .heart::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: #ff4757;
+    border-radius: 50%;
+  }
+  .heart::before { top: -10px; left: 0; }
+  .heart::after { left: 10px; top: 0; }
+
+  @keyframes fly {
+    0% {transform: translate(0,0) rotate(-45deg) scale(1); opacity:1;}
+    100% {transform: translate(calc(-80px + 160px*var(--randX)),-180px) rotate(-45deg) scale(0.5); opacity:0;}
+  }
+
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: hsl(calc(360*var(--hue)),80%,60%);
+    top: 50%;
+    left: 50%;
+    opacity: 0.9;
+    transform: translate(-50%, -50%);
+    animation: drop 1.2s forwards;
+  }
+  @keyframes drop {
+    0% {transform: translate(-50%, -50%) rotate(0deg); opacity:1;}
+    100% {transform: translate(calc(-50% + (150px*var(--randX))), calc(-50% + 250px)) rotate(360deg); opacity:0;}
+  }
+</style>
+</head>
+<body>
+
+<h1>Do you like Amala?</h1>
+<div class="buttons">
+  <button class="yes">yes</button>
+  <button class="no">NO</button>
+</div>
+
+<script>
+  const noBtn = document.querySelector('.no');
+  let moveRight = true;
+
+  function moveNoButton() {
+    const moveDistance = 100;
+    const currentTransform = noBtn.style.transform.replace(/translate\(|px|\)/g, '').split(',');
+    let x = 0, y = 0;
+    if(currentTransform.length === 2){
+      x = parseInt(currentTransform[0]);
+      y = parseInt(currentTransform[1]);
+    }
+
+    if(moveRight){
+      x += moveDistance;
+      y += (Math.random()*30 - 15);
+    } else {
+      x -= moveDistance;
+      y += (Math.random()*30 - 15);
+    }
+
+    const maxX = window.innerWidth/2 - noBtn.offsetWidth;
+    const maxY = window.innerHeight/2 - noBtn.offsetHeight;
+    x = Math.max(-maxX, Math.min(x, maxX));
+    y = Math.max(-maxY, Math.min(y, maxY));
+
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    moveRight = !moveRight;
+  }
+
+  noBtn.addEventListener('mouseover', moveNoButton);
+
+  const yesBtn = document.querySelector('.yes');
+  yesBtn.addEventListener('click', () => {
+    alert("می‌دونستم که جواب بله میدی! ❤️🎉");
+    const rect = yesBtn.getBoundingClientRect();
+
+    for(let i=0; i<20; i++){
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.setProperty('--randX', Math.random());
+      heart.style.left = `${rect.left + rect.width/2}px`;
+      heart.style.top = `${rect.top}px`;
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),1000);
+    }
+
+    for(let i=0; i<30; i++){
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti');
+      confetti.style.setProperty('--randX', Math.random()-0.5);
+      confetti.style.setProperty('--hue', Math.random());
+      confetti.style.left = `${rect.left + rect.width/2}px`;
+      confetti.style.top = `${rect.top}px`;
+      document.body.appendChild(confetti);
+      setTimeout(()=>confetti.remove(),1200);
+    }
+  });
+</script>
+
+</body>
+</html>
